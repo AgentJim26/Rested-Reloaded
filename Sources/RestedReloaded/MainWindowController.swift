@@ -710,7 +710,7 @@ final class MainWindowController: NSWindowController,
                 store.deleteAll(documentID: model.documentID)
             }
         } catch {
-            presentError(error)
+            showError(error)
         }
 
         markDirty()
@@ -815,7 +815,7 @@ final class MainWindowController: NSWindowController,
             renderResponse()
             window?.makeKeyAndOrderFront(nil)
         } catch {
-            presentError(error)
+            showError(error)
         }
     }
 
@@ -867,7 +867,7 @@ final class MainWindowController: NSWindowController,
             updateWindowTitle()
             return true
         } catch {
-            presentError(error)
+            showError(error)
             return false
         }
     }
@@ -906,7 +906,7 @@ final class MainWindowController: NSWindowController,
                 store.deleteAll(documentID: model.documentID)
             }
         } catch {
-            presentError(error)
+            showError(error)
         }
     }
 
@@ -955,7 +955,7 @@ final class MainWindowController: NSWindowController,
         }
     }
 
-    private func presentError(_ error: Error) {
+    private func showError(_ error: Error) {
         let alert = NSAlert()
         alert.alertStyle = .warning
         alert.messageText = "Rested Reloaded"
