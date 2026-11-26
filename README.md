@@ -14,6 +14,14 @@ This is not the original source. It is an independent AppKit implementation buil
 - Universal macOS 12+ build (Apple Silicon + Intel).
 - No JSONP script evaluation and no remote JavaScript in the response viewer.
 
+## Download
+
+The latest build is on the [Releases](https://github.com/AgentJim26/Rested-Reloaded/releases) page. The app is ad-hoc signed and not notarized; on first launch, right-click it and choose **Open**, or run:
+
+```bash
+xattr -cr "/Applications/Rested Reloaded.app"
+```
+
 ## What changed
 
 See `docs/FIXES.md` for the concrete fixes over the abandoned 2015 build.
