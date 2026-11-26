@@ -26,6 +26,10 @@ xattr -cr "/Applications/Rested Reloaded.app"
 
 See `docs/FIXES.md` for the concrete fixes over the abandoned 2015 build.
 
+## Status
+
+The universal macOS build succeeds on GitHub Actions (`macos-15`). The UI has not been run on a physical Mac in this workspace, so visual/runtime verification is still pending; the app is packaged from a clean compile.
+
 ## Build
 
 The app is built on a macOS runner via GitHub Actions. Locally:
