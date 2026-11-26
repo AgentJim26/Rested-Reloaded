@@ -14,6 +14,10 @@ This is not the original source. It is an independent AppKit implementation buil
 - Universal macOS 12+ build (Apple Silicon + Intel).
 - No JSONP script evaluation and no remote JavaScript in the response viewer.
 
+## What changed
+
+See `docs/FIXES.md` for the concrete fixes over the abandoned 2015 build.
+
 ## Build
 
 The app is built on a macOS runner via GitHub Actions. Locally:

@@ -32,8 +32,13 @@ cp "$BIN_DIR/$APP_NAME" "$APP/Contents/MacOS/$APP_NAME"
 cp "$ROOT/Resources/Info.plist" "$APP/Contents/Info.plist"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
-if [ -f "$ROOT/Resources/AppIcon.icns" ]; then
-  cp "$ROOT/Resources/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
+ICON_SOURCE="$ROOT/Resources/AppIcon.icns"
+if [ ! -f "$ICON_SOURCE" ] && [ -d "$ROOT/Resources/AppIcon.iconset" ] && command -v iconutil >/dev/null 2>&1; then
+  iconutil -c icns "$ROOT/Resources/AppIcon.iconset" -o "$APP/Contents/Resources/AppIcon.icns"
+elif [ -f "$ICON_SOURCE" ]; then
+  cp "$ICON_SOURCE" "$APP/Contents/Resources/AppIcon.icns"
+fi
+if [ -f "$APP/Contents/Resources/AppIcon.icns" ]; then
   /usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string AppIcon" "$APP/Contents/Info.plist" 2>/dev/null || true
 fi
 
