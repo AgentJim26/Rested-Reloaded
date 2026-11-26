@@ -55,12 +55,18 @@ final class MainWindowController: NSWindowController,
     private lazy var sendButton: NSButton = UI.button("Send Request",
                                                       target: self,
                                                       action: #selector(sendRequest(_:)))
-    private lazy var modeSegmented: NSSegmentedControl = NSSegmentedControl(
-        labels: ["Parameters", "HTTP Body"],
-        trackingMode: .selectOne,
-        target: self,
-        action: #selector(parameterBodySegmentChanged(_:))
-    )
+    private lazy var addHeaderButton: NSButton = UI.button("+",
+                                                           target: self,
+                                                           action: #selector(addHeader(_:)))
+    private lazy var removeHeaderButton: NSButton = UI.button("−",
+                                                              target: self,
+                                                              action: #selector(removeHeader(_:)))
+    private lazy var addParameterButton: NSButton = UI.button("+",
+                                                              target: self,
+                                                              action: #selector(addParameter(_:)))
+    private lazy var removeParameterButton: NSButton = UI.button("−",
+                                                                 target: self,
+                                                                 action: #selector(removeParameter(_:)))
 
     private enum UnsavedDecision {
         case save
@@ -215,9 +221,6 @@ final class MainWindowController: NSWindowController,
         addEditorRow(actionRow)
 
         // Headers
-        addEditorRow(sectionHeaderRow(title: "Headers",
-                                      addAction: #selector(addHeader(_:)),
-                                      removeAction: #selector(removeHeader(_:))))
         let headersScroll = makeTableScroll(table: headersTable,
                                             columns: [("headerKey", "Header Field", 180.0),
                                                       ("headerValue", "Header Value", 240.0)],
@@ -225,15 +228,20 @@ final class MainWindowController: NSWindowController,
                                             contextAction: #selector(toggleHeaderUsage(_:)))
         addEditorRow(headersScroll)
 
+        for button in [addHeaderButton, removeHeaderButton] {
+            button.widthAnchor.constraint(equalToConstant: 28).isActive = true
+        }
+        addEditorRow(UI.horizontalStack([UI.flexibleSpacer(),
+                                         addHeaderButton,
+                                         removeHeaderButton],
+                                        spacing: 6))
+
         // Parameters
         parametersContainer.orientation = .vertical
         parametersContainer.alignment = .leading
-        parametersContainer.spacing = 10
+        parametersContainer.spacing = 8
         parametersContainer.translatesAutoresizingMaskIntoConstraints = false
 
-        let parametersHeader = sectionHeaderRow(title: "Parameters",
-                                                addAction: #selector(addParameter(_:)),
-                                                removeAction: #selector(removeParameter(_:)))
         let parametersScroll = makeTableScroll(table: parametersTable,
                                                columns: [("parameterName", "Parameter Name", 180.0),
                                                          ("parameterValue", "Parameter Value", 240.0)],
@@ -245,15 +253,18 @@ final class MainWindowController: NSWindowController,
         parameterTypePopup.target = self
         parameterTypePopup.action = #selector(parameterTypeChanged(_:))
         parameterTypePopup.widthAnchor.constraint(equalToConstant: 160).isActive = true
-        let parameterTypeLabel = UI.label("Parameter type")
-        parameterTypeLabel.widthAnchor.constraint(equalToConstant: 100).isActive = true
-        let parameterTypeRow = UI.horizontalStack([parameterTypeLabel,
-                                                   parameterTypePopup,
-                                                   UI.flexibleSpacer()])
 
-        parametersContainer.addArrangedSubview(parametersHeader)
+        for button in [addParameterButton, removeParameterButton] {
+            button.widthAnchor.constraint(equalToConstant: 28).isActive = true
+        }
+        let parameterControls = UI.horizontalStack([parameterTypePopup,
+                                                    UI.flexibleSpacer(),
+                                                    addParameterButton,
+                                                    removeParameterButton],
+                                                   spacing: 6)
+
         parametersContainer.addArrangedSubview(parametersScroll)
-        parametersContainer.addArrangedSubview(parameterTypeRow)
+        parametersContainer.addArrangedSubview(parameterControls)
         for view in parametersContainer.arrangedSubviews {
             view.translatesAutoresizingMaskIntoConstraints = false
             view.widthAnchor.constraint(equalTo: parametersContainer.widthAnchor).isActive = true
@@ -264,13 +275,14 @@ final class MainWindowController: NSWindowController,
         buildBodyEditor()
         addEditorRow(bodyContainer)
 
-        // Parameters / body switch and send
-        modeSegmented.translatesAutoresizingMaskIntoConstraints = false
-        modeSegmented.segmentStyle = .rounded
-        modeSegmented.selectedSegment = 0
+        // Send
+        let separator = NSBox(frame: .zero)
+        separator.boxType = .separator
+        addEditorRow(separator)
+
         sendButton.translatesAutoresizingMaskIntoConstraints = false
         sendButton.keyEquivalent = "\r"
-        let sendRow = UI.horizontalStack([modeSegmented, UI.flexibleSpacer(), sendButton])
+        let sendRow = UI.horizontalStack([UI.flexibleSpacer(), sendButton])
         addEditorRow(sendRow)
     }
 
@@ -279,9 +291,6 @@ final class MainWindowController: NSWindowController,
         bodyContainer.alignment = .leading
         bodyContainer.spacing = 8
         bodyContainer.translatesAutoresizingMaskIntoConstraints = false
-
-        let bodyLabel = UI.sectionLabel("HTTP Body")
-        bodyContainer.addArrangedSubview(bodyLabel)
 
         bodyScrollView.translatesAutoresizingMaskIntoConstraints = false
         bodyScrollView.hasVerticalScroller = true
@@ -302,7 +311,7 @@ final class MainWindowController: NSWindowController,
         bodyTextView.drawsBackground = true
         bodyTextView.backgroundColor = .textBackgroundColor
         bodyTextView.textColor = .textColor
-        bodyTextView.font = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
+        bodyTextView.font = NSFont.systemFont(ofSize: 12)
         bodyTextView.textContainerInset = NSSize(width: 6, height: 6)
         bodyTextView.isAutomaticQuoteSubstitutionEnabled = false
         bodyTextView.isAutomaticDashSubstitutionEnabled = false
@@ -318,14 +327,14 @@ final class MainWindowController: NSWindowController,
         bodyWrapper.translatesAutoresizingMaskIntoConstraints = false
         bodyWrapper.addSubview(bodyScrollView)
         bodyScrollView.pinEdges(to: bodyWrapper)
-        bodyWrapper.heightAnchor.constraint(equalToConstant: 160).isActive = true
+        bodyWrapper.heightAnchor.constraint(equalToConstant: 170).isActive = true
 
         bodyPlaceholder.translatesAutoresizingMaskIntoConstraints = false
         bodyPlaceholder.isEditable = false
         bodyPlaceholder.isSelectable = false
         bodyPlaceholder.isBordered = false
         bodyPlaceholder.drawsBackground = false
-        bodyPlaceholder.font = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
+        bodyPlaceholder.font = NSFont.systemFont(ofSize: 12)
         bodyPlaceholder.textColor = .placeholderTextColor
         bodyPlaceholder.stringValue = "Rested Is Awesome!"
         bodyWrapper.addSubview(bodyPlaceholder)
@@ -350,12 +359,9 @@ final class MainWindowController: NSWindowController,
         encodingPopup.action = #selector(encodingChanged(_:))
         encodingPopup.widthAnchor.constraint(equalToConstant: 130).isActive = true
 
-        let encodingLabel = UI.label("Encoding")
-        encodingLabel.widthAnchor.constraint(equalToConstant: 60).isActive = true
         let bodyControls = UI.horizontalStack([useCustomBodyCheckbox,
-                                               encodingLabel,
-                                               encodingPopup,
-                                               UI.flexibleSpacer()],
+                                               UI.flexibleSpacer(),
+                                               encodingPopup],
                                               spacing: 8)
         bodyContainer.addArrangedSubview(bodyControls)
 
@@ -443,7 +449,10 @@ final class MainWindowController: NSWindowController,
         table.frame = NSRect(x: 0, y: 0, width: 420, height: height)
         table.dataSource = self
         table.delegate = self
-        table.usesAlternatingRowBackgroundColors = true
+        table.usesAlternatingRowBackgroundColors = false
+        table.backgroundColor = .textBackgroundColor
+        table.gridStyleMask = [.solidVerticalGridLineMask]
+        table.intercellSpacing = NSSize(width: 0, height: 2)
         table.allowsMultipleSelection = false
         table.allowsEmptySelection = true
         table.rowHeight = 22
@@ -453,14 +462,27 @@ final class MainWindowController: NSWindowController,
         for (identifier, title, width) in columns {
             let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(identifier))
             column.headerCell.stringValue = title
+            column.headerCell.alignment = .center
             column.width = width
             column.minWidth = 60
             column.isEditable = true
-            let cell = NSTextFieldCell(textCell: "")
-            cell.isEditable = true
-            cell.isSelectable = true
-            cell.drawsBackground = false
-            column.dataCell = cell
+            if table === headersTable {
+                let combo = NSComboBoxCell()
+                combo.isEditable = true
+                combo.isSelectable = true
+                combo.completes = true
+                combo.usesDataSource = false
+                combo.numberOfVisibleItems = 12
+                combo.drawsBackground = false
+                combo.addItems(withObjectValues: HeaderSuggestions.names)
+                column.dataCell = combo
+            } else {
+                let cell = NSTextFieldCell(textCell: "")
+                cell.isEditable = true
+                cell.isSelectable = true
+                cell.drawsBackground = false
+                column.dataCell = cell
+            }
             table.addTableColumn(column)
         }
 
@@ -504,7 +526,6 @@ final class MainWindowController: NSWindowController,
         updateBodyPlaceholder()
         selectEncoding(model.stringEncoding)
 
-        modeSegmented.selectedSegment = model.paramBodyUIChoice == 1 ? 1 : 0
         displayPopup.selectItem(at: 0)
 
         headersTable.reloadData()
@@ -528,9 +549,21 @@ final class MainWindowController: NSWindowController,
     }
 
     private func updateSectionVisibility() {
-        let showBody = modeSegmented.selectedSegment == 1
-        parametersContainer.isHidden = showBody
-        bodyContainer.isHidden = !showBody
+        let usingBody = useCustomBodyCheckbox.state == .on
+
+        parametersTable.isEnabled = !usingBody
+        parameterTypePopup.isEnabled = !usingBody
+        addParameterButton.isEnabled = !usingBody
+        removeParameterButton.isEnabled = !usingBody
+
+        bodyTextView.isEditable = usingBody
+        bodyTextView.isSelectable = usingBody
+        bodyTextView.textColor = usingBody ? .textColor : .disabledControlTextColor
+        bodyPlaceholder.textColor = usingBody ? .placeholderTextColor : .disabledControlTextColor
+        bodyScrollView.alphaValue = usingBody ? 1.0 : 0.55
+
+        parametersTable.reloadData()
+        headersTable.reloadData()
     }
 
     private func syncModelFromFields() {
@@ -549,7 +582,7 @@ final class MainWindowController: NSWindowController,
             model.stringEncoding = number.uintValue
         }
         model.followRedirect = followRedirectsCheckbox.state == .on
-        model.paramBodyUIChoice = modeSegmented.selectedSegment == 1 ? 1 : 0
+        model.paramBodyUIChoice = model.usingHTTPBody ? 1 : 0
     }
 
     private func markDirty() {
@@ -565,7 +598,7 @@ final class MainWindowController: NSWindowController,
         } else {
             name = "Untitled"
         }
-        window?.title = "\(name) — Rested Reloaded"
+        window?.title = name
         window?.representedURL = documentURL
         window?.isDocumentEdited = isDirty
     }
@@ -1084,6 +1117,22 @@ final class MainWindowController: NSWindowController,
             enabled = model.parameters[row].inUse
         }
         textCell.textColor = enabled ? .labelColor : .tertiaryLabelColor
+        if !tableView.isEnabled {
+            textCell.textColor = .disabledControlTextColor
+        }
+
+        if tableView === headersTable,
+           let combo = cell as? NSComboBoxCell,
+           let identifier = tableColumn?.identifier.rawValue {
+            combo.removeAllItems()
+            if identifier == "headerKey" {
+                combo.addItems(withObjectValues: HeaderSuggestions.names)
+            } else {
+                let key = (row >= 0 && row < model.headers.count) ? model.headers[row].key : ""
+                combo.addItems(withObjectValues: HeaderSuggestions.values(for: key))
+            }
+            combo.completes = true
+        }
     }
 
     func tableView(_ tableView: NSTableView,
@@ -1179,6 +1228,13 @@ final class MainWindowController: NSWindowController,
 
     @objc private func useCustomBodyChanged(_ sender: Any?) {
         model.usingHTTPBody = useCustomBodyCheckbox.state == .on
+        model.paramBodyUIChoice = model.usingHTTPBody ? 1 : 0
+        updateSectionVisibility()
+        if model.usingHTTPBody {
+            window?.makeFirstResponder(bodyTextView)
+        } else {
+            window?.makeFirstResponder(parametersTable)
+        }
         markDirty()
     }
 
@@ -1186,12 +1242,6 @@ final class MainWindowController: NSWindowController,
         if let number = encodingPopup.selectedItem?.representedObject as? NSNumber {
             model.stringEncoding = number.uintValue
         }
-        markDirty()
-    }
-
-    @objc private func parameterBodySegmentChanged(_ sender: Any?) {
-        model.paramBodyUIChoice = modeSegmented.selectedSegment == 1 ? 1 : 0
-        updateSectionVisibility()
         markDirty()
     }
 

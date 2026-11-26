@@ -154,3 +154,72 @@ enum HTTPStatusText {
         }
     }
 }
+
+enum HeaderSuggestions {
+    static let names: [String] = [
+        "Accept",
+        "Accept-Charset",
+        "Accept-Encoding",
+        "Accept-Language",
+        "Authorization",
+        "Cache-Control",
+        "Connection",
+        "Content-Encoding",
+        "Content-Length",
+        "Content-MD5",
+        "Content-Type",
+        "Cookie",
+        "Date",
+        "Expect",
+        "From",
+        "Host",
+        "If-Match",
+        "If-Modified-Since",
+        "If-None-Match",
+        "If-Range",
+        "If-Unmodified-Since",
+        "Max-Forwards",
+        "Origin",
+        "Pragma",
+        "Proxy-Authorization",
+        "Range",
+        "Referer",
+        "TE",
+        "Upgrade",
+        "User-Agent",
+        "Via",
+        "Warning",
+        "X-Requested-With"
+    ]
+
+    static func values(for headerName: String) -> [String] {
+        switch headerName.lowercased() {
+        case "accept":
+            return ["*/*", "application/json", "application/xml", "text/html", "text/plain", "application/xhtml+xml"]
+        case "accept-charset":
+            return ["utf-8", "iso-8859-1"]
+        case "accept-encoding":
+            return ["gzip, deflate, br", "gzip", "deflate", "identity"]
+        case "accept-language":
+            return ["en-US,en;q=0.9", "en-GB", "de", "es", "fr"]
+        case "authorization", "proxy-authorization":
+            return ["Bearer <token>", "Basic <credentials>"]
+        case "cache-control":
+            return ["no-cache", "no-store", "max-age=0"]
+        case "connection":
+            return ["keep-alive", "close"]
+        case "content-encoding":
+            return ["gzip", "deflate", "br"]
+        case "content-type":
+            return ["application/json", "application/x-www-form-urlencoded", "text/plain", "text/html", "application/xml"]
+        case "pragma":
+            return ["no-cache"]
+        case "user-agent":
+            return ["Rested Reloaded/1.0", "Mozilla/5.0"]
+        case "x-requested-with":
+            return ["XMLHttpRequest"]
+        default:
+            return []
+        }
+    }
+}
